@@ -167,12 +167,16 @@ src/content/projects/<slug>.md
 | 自定义域名 | 首期不绑；后续在 Dashboard 添加（当前 API Token 无 DNS 权限，需换 token 或用网页操作） |
 | 回滚 | Pages 保留历史部署，Dashboard 可一键回滚到任一版本 |
 
-**一次性人工前置动作**（搭建阶段执行，需你确认）：
+**一次性人工前置动作**（执行状态，2026-12-12）：
 
-1. `realchendahuang/my-web` 由 private 转 **public**（giscus 硬性要求）
-2. 仓库开启 Discussions，新建 `announcements` 分类
-3. 安装 giscus GitHub App，授权该仓库
-4. 把 giscus 生成的 `data-repo-id` / `data-category-id` 填进站点配置
+1. ✅ `realchendahuang/my-web` 已由 private 转 **public**（已扫全仓 66 个跟踪文件与提交历史，无密钥/`.env`/私钥泄漏）
+2. ✅ 仓库已开启 Discussions，`Announcements` 分类已存在（`DIC_kwDOWQWExM4DNRon`）
+3. ⬜ **安装 giscus GitHub App 并授权该仓库** —— 需站主本人在浏览器完成 OAuth 授权，CLI/API token 无法代做
+4. ✅ `data-repo-id`（`R_kgDOWQWExA`）/ `data-category-id` 已填入 `src/config/site.ts` 并上线
+
+> 未装 App 时的运行时表现：giscus 客户端脚本与 widget 均加载成功（200），但 `/api/discussions` 返回 404，评论区显示「giscus is not installed on this repository」。装完 App 后无需改代码即自动生效。
+>
+> 安装入口：<https://github.com/apps/giscus/installations/new> → 选择 `realchendahuang/my-web` → Install。
 
 ### 8.8 工程结构（预期）
 
