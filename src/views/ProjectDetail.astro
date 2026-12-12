@@ -57,6 +57,8 @@ const href = (slug: string) => (lang === 'en' ? `/en/projects/${slug}` : `/proje
             {meta.links.demo && (
               <a
                 href={meta.links.demo}
+                target="_blank"
+                rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 rounded-md bg-[var(--fg)] px-3.5 py-1.5 font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
               >
                 {tr('ui.liveDemo', lang)} <span aria-hidden="true">↗</span>
@@ -65,6 +67,8 @@ const href = (slug: string) => (lang === 'en' ? `/en/projects/${slug}` : `/proje
             {meta.links.repo && (
               <a
                 href={meta.links.repo}
+                target="_blank"
+                rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3.5 py-1.5 text-[var(--fg-muted)] transition-colors hover:border-[var(--fg-subtle)] hover:text-[var(--fg)]"
               >
                 {tr('ui.sourceCode', lang)} <span aria-hidden="true">↗</span>

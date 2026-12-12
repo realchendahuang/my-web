@@ -18,6 +18,13 @@ export const site = {
     category: 'Announcements',
     categoryId: '',
   },
+  /**
+   * Cloudflare Web Analytics。在 Cloudflare Dashboard → Web Analytics 添加站点后
+   * 拿到 beacon token（形如 abcdef...），填到这里即可；留空则不发请求。
+   */
+  analytics: {
+    cfBeaconToken: '' as string,
+  },
 } as const;
 
 export type Lang = 'zh' | 'en';

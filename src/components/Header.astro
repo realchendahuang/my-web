@@ -56,8 +56,9 @@ const isActive = (href: string) => path.replace(/\/en(?=\/|$)/, '').startsWith(h
         href={otherHref}
         hreflang={otherLang === 'zh' ? 'zh-CN' : 'en'}
         class="rounded-md px-2 py-1.5 font-mono text-xs text-[var(--fg-muted)] uppercase transition-colors hover:text-[var(--fg)]"
-        aria-label={otherLang === 'zh' ? '切换到中文' : 'Switch to English'}
+        title={otherLang === 'zh' ? '切换到中文' : 'Switch to English'}
       >
+        <span class="sr-only">{otherLang === 'zh' ? '切换到中文' : 'Switch to English'}:&nbsp;</span>
         {otherLang === 'zh' ? '中' : 'EN'}
       </a>
 

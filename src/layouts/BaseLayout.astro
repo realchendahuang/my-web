@@ -61,6 +61,17 @@ const enHref = new URL(altPath(path, 'en'), site.url).href;
         } catch (e) {}
       })();
     </script>
+
+    {
+      site.analytics.cfBeaconToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={`{"token":"${site.analytics.cfBeaconToken}"}`}
+        />
+      )
+    }
   </head>
   <body class="min-h-dvh antialiased">
     <a

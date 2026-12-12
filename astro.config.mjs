@@ -33,7 +33,9 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      // github-dark 的注释色 (#6a737d) 在深底上只有 3.04:1，不满足 WCAG AA；
+      // 改用 github-dark-high-contrast，注释对比度提升到达标区间。
+      themes: { light: 'github-light', dark: 'github-dark-high-contrast' },
       wrap: true,
     },
   },
