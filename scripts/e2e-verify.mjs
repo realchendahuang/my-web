@@ -92,9 +92,19 @@ else fail('RSS 内容不合法');
 const smi = await get('/sitemap-index.xml');
 const sm0 = await get('/sitemap-0.xml');
 const smOk = smi.body.includes('<sitemapindex') && sm0.body.includes('<urlset') &&
-  (sm0.body.match(/<url>/g) ?? []).length > 10 && sm0.body.includes('hreflang');
-if (smOk) pass(`sitemap 合法（${(sm0.body.match(/<url>/g) ?? []).length} 条 url，含 hreflang）`);
+  (sm0.body.match(/<url>/g) ?? []).length > 10;
+if (smOk) pass(`sitemap 结构合法（${(sm0.body.match(/<url>/g) ?? []).length} 条 url）`);
 else fail('sitemap 结构异常');
+
+// 每条 url 必须带 zh-CN / en 成对的 xhtml:link，且英文 href 含 /en
+const smUrls = sm0.body.split('<url>').slice(1);
+const badHreflang = smUrls.filter((u) => {
+  const zh = (u.match(/hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
+  const en = (u.match(/hreflang="en" href="([^"]+)"/) ?? [])[1];
+  return !zh || !en || /\/en\//.test(zh) || !/\/en\//.test(en);
+});
+if (badHreflang.length === 0) pass(`sitemap 中 ${smUrls.length} 条 url 的 hreflang 成对且指向正确`);
+else fail(`sitemap hreflang 有 ${badHreflang.length} 条异常`);
 
 // ---------- 4. 暗色模式：切换 / 持久化 / 防闪白（§4.4 & §8.9） ----------
 const home = await get('/');
