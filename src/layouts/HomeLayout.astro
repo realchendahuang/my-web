@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { site, type Lang } from '../config/site';
+import { tr, typeLabel } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const prefix = (href: string) => (lang === 'en' ? `/en${href}` : href);
+const role = { zh: '开发者 / 写作者', en: 'Developer / Writer' };
+const hero = {
+  zh: '做一些小而完整的东西，然后把过程写下来。',
+  en: 'I build small, complete things — then write down how they were made.',
+};
+---
+
+<BaseLayout lang={lang} path={path}>
+  <Header lang={lang} path={path} />
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <section class="py-20 sm:py-28">
+      <p class="mb-5 font-mono text-xs tracking-widest text-[var(--fg-subtle)] uppercase">
+        {role[lang]}
+      </p>
+      <h1 class="text-4xl leading-[1.15] font-semibold tracking-tight sm:text-5xl">
+        {lang === 'zh' ? site.name : site.nameEn}
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-[var(--fg-muted)]">{hero[lang]}</p>
+      <div class="mt-9 flex flex-wrap gap-3 text-sm">
+        <a
+          href={prefix('/projects')}
+          class="inline-flex items-center gap-2 rounded-md bg-[var(--fg)] px-4 py-2 font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
+        >
+          {tr('ui.allProjects', lang)}
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href={prefix('/about')}
+          class="inline-flex items-center gap-2 rounded-md border border-[var(--border)] px-4 py-2 text-[var(--fg-muted)] transition-colors hover:border-[var(--fg-subtle)] hover:text-[var(--fg)]"
+        >
+          {tr('nav.about', lang)}
+        </a>
+      </div>
+    </section>
+
+    <section class="border-t border-[var(--border)] pt-14">
+      <h2 class="mb-8 font-mono text-xs tracking-widest text-[var(--fg-subtle)] uppercase">
+        {tr('ui.featuredProjects', lang)}
+      </h2>
+      <slot name="projects" />
+    </section>
+
+    <section class="mt-20 border-t border-[var(--border)] pt-14 pb-24">
+      <h2 class="mb-8 font-mono text-xs tracking-widest text-[var(--fg-subtle)] uppercase">
+        {tr('ui.latestPosts', lang)}
+      </h2>
+      <slot name="posts" />
+    </section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { site, type Lang } from '../config/site';
+import { tr } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const configured = site.giscus.repoId && site.giscus.categoryId;
+---
+
+<section class="mt-16 border-t border-[var(--border)] pt-10">
+  <h2 class="mb-4 font-mono text-[11px] tracking-widest text-[var(--fg-subtle)] uppercase">
+    {tr('ui.comments', lang)}
+  </h2>
+
+  {
+    configured ? (
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={site.giscus.repo}
+        data-repo-id={site.giscus.repoId}
+        data-category={site.giscus.category}
+        data-category-id={site.giscus.categoryId}
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    ) : (
+      <p class="rounded-md border border-dashed border-[var(--border)] px-4 py-6 text-center text-xs leading-relaxed text-[var(--fg-subtle)]">
+        {lang === 'zh'
+          ? '评论区尚未启用：需要仓库公开、开启 Discussions，并填入 giscus 的 repo-id / category-id。'
+          : 'Comments are not enabled yet: the repo must be public with Discussions on, and giscus repo-id / category-id must be filled in.'}
+      </p>
+    )
+  }
+</section>

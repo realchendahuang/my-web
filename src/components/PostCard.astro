@@ -1,0 +1,44 @@
+---
+import type { Lang } from '../config/site';
+import { formatDate, tr } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  href: string;
+  title: string;
+  summary: string;
+  date: Date;
+  tags: string[];
+  minutes: number;
+}
+
+const { lang, href, title, summary, date, tags, minutes } = Astro.props;
+---
+
+<a
+  href={href}
+  class="group block border-b border-[var(--border)] py-5 transition-colors last:border-b-0"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h3
+      class="text-[17px] leading-snug font-medium tracking-tight transition-colors group-hover:text-[var(--accent)]"
+    >
+      {title}
+    </h3>
+    <time
+      datetime={date.toISOString()}
+      class="shrink-0 font-mono text-[11px] text-[var(--fg-subtle)]"
+    >
+      {formatDate(date, lang)}
+    </time>
+  </div>
+  <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--fg-muted)]">{summary}</p>
+  <div class="mt-2 flex items-center gap-3 font-mono text-[11px] text-[var(--fg-subtle)]">
+    <span>{minutes} {tr('ui.minRead', lang)}</span>
+    {
+      tags.slice(0, 3).map((tag) => (
+        <span class="rounded bg-[var(--code-bg)] px-1.5 py-0.5">{tag}</span>
+      ))
+    }
+  </div>
+</a>

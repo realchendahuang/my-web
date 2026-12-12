@@ -119,7 +119,7 @@
 
 用 Astro 官方栈（`astro` + `@astrojs/mdx` + `@astrojs/sitemap` + `@astrojs/rss` + Tailwind）自己搭：
 
-- **双语**用 Astro 原生 `i18n` 路由（`defaultLocale: 'zh-CN'`、`locales: ['zh-CN','en']`、`prefixDefaultLocale: false`）→ 天然满足 `/` 中文、`/en` 英文，hreflang 可控。
+- **双语**用 Astro 原生 `i18n` 路由（`defaultLocale: 'zh'`、`locales: ['zh','en']`、`prefixDefaultLocale: false`）→ 天然满足 `/` 中文、`/en` 英文。（实现时用 `zh` 作 locale 标识、`hreflang` 输出 `zh-CN`，两者分离更灵活。）
 - **projects 与 blog** 各用一个 content collection，字段直接按 4.1 定义，`type` 字段承担「按作品类型筛选」，`featured` 承担首页精选。
 - **不引入任何第三方主题的架构**，页面数量在十几个量级，全部代码自己可读。
 

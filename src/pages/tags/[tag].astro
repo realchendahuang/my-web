@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import TagPage from '../../views/TagPage.astro';
+import { allTags } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = [...allTags(posts).keys()];
+  return tags.map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+---
+<TagPage lang="zh" path={`/tags/${tag}`} tag={tag} />

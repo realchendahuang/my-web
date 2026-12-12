@@ -1,0 +1,159 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Giscus from '../components/Giscus.astro';
+import type { Lang } from '../config/site';
+import { formatDate, tr } from '../i18n';
+import { getPosts, postMinutes } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  post: CollectionEntry<'blog'>;
+}
+const { lang, post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const title = lang === 'zh' ? post.data.title : post.data.titleEn;
+const summary = lang === 'zh' ? post.data.summary : post.data.summaryEn;
+const path = lang === 'en' ? `/en/blog/${post.id}` : `/blog/${post.id}`;
+const prefix = (href: string) => (lang === 'en' ? `/en${href}` : href);
+
+const posts = await getPosts();
+const idx = posts.findIndex((p) => p.id === post.id);
+const prev = idx < posts.length - 1 ? posts[idx + 1] : null;
+const next = idx > 0 ? posts[idx - 1] : null;
+const postTitle = (p: CollectionEntry<'blog'>) => (lang === 'zh' ? p.data.title : p.data.titleEn);
+const postLink = (slug: string) => (lang === 'en' ? `/en/blog/${slug}` : `/blog/${slug}`);
+---
+
+<BaseLayout lang={lang} path={path} title={title} description={summary}>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <article class="pt-12 pb-12">
+      <nav class="mb-8 font-mono text-[11px] tracking-wide uppercase">
+        <a
+          href={prefix('/blog')}
+          class="text-[var(--fg-subtle)] transition-colors hover:text-[var(--accent)]"
+        >
+          ← {tr('ui.backToBlog', lang)}
+        </a>
+      </nav>
+
+      <h1 class="text-3xl leading-[1.2] font-semibold tracking-tight text-balance sm:text-[2.5rem]">
+        {title}
+      </h1>
+
+      <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[var(--fg-subtle)]">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{postMinutes(post.body)} {tr('ui.minRead', lang)}</span>
+        {
+          post.data.updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{tr('ui.updatedOn', lang)} {formatDate(post.data.updated, lang)}</span>
+            </>
+          )
+        }
+      </div>
+
+      <p class="mt-5 border-l-2 border-[var(--accent)] pl-4 text-[15px] leading-relaxed text-[var(--fg-muted)]">
+        {summary}
+      </p>
+
+      {
+        lang === 'en' && (
+          <p class="mt-5 rounded-md bg-[var(--code-bg)] px-4 py-3 text-xs leading-relaxed text-[var(--fg-muted)]">
+            {tr('ui.langNote', 'en')}
+          </p>
+        )
+      }
+
+      {
+        headings.length > 2 && (
+          <nav
+            class="mt-10 rounded-lg border border-[var(--border)] p-4"
+            aria-label={tr('ui.toc', lang)}
+          >
+            <p class="mb-2 font-mono text-[10px] tracking-widest text-[var(--fg-subtle)] uppercase">
+              {tr('ui.toc', lang)}
+            </p>
+            <ul class="space-y-1 text-sm">
+              {headings
+                .filter((h) => h.depth <= 3)
+                .map((h) => (
+                  <li style={`padding-left:${(h.depth - 2) * 0.9}rem`}>
+                    <a
+                      href={`#${h.slug}`}
+                      class="text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <div class="prose mt-10">
+        <Content />
+      </div>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="mt-12 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-6">
+            <span class="font-mono text-[11px] tracking-wide text-[var(--fg-subtle)] uppercase">
+              {tr('ui.tags', lang)}
+            </span>
+            {post.data.tags.map((tag) => (
+              <a
+                href={lang === 'en' ? `/en/tags/${tag}` : `/tags/${tag}`}
+                class="rounded bg-[var(--code-bg)] px-2 py-0.5 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
+              >
+                {tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <nav class="mt-12 grid gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+        {
+          prev && (
+            <a
+              href={postLink(prev.id)}
+              class="group rounded-lg border border-[var(--border)] p-4 transition-colors hover:border-[var(--fg-subtle)]"
+            >
+              <span class="font-mono text-[10px] tracking-wide text-[var(--fg-subtle)] uppercase">
+                {lang === 'zh' ? '上一篇' : 'Newer'}
+              </span>
+              <p class="mt-1 text-sm font-medium transition-colors group-hover:text-[var(--accent)]">
+                {postTitle(prev)}
+              </p>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a
+              href={postLink(next.id)}
+              class="group rounded-lg border border-[var(--border)] p-4 text-right transition-colors hover:border-[var(--fg-subtle)] sm:col-start-2"
+            >
+              <span class="font-mono text-[10px] tracking-wide text-[var(--fg-subtle)] uppercase">
+                {lang === 'zh' ? '下一篇' : 'Older'}
+              </span>
+              <p class="mt-1 text-sm font-medium transition-colors group-hover:text-[var(--accent)]">
+                {postTitle(next)}
+              </p>
+            </a>
+          )
+        }
+      </nav>
+
+      <Giscus lang={lang} />
+    </article>
+  </main>
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import type { Lang } from '../config/site';
+import { allTags, getPosts, postHref } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  tag: string;
+}
+const { lang, path, tag } = Astro.props;
+
+const posts = await getPosts();
+const matched = posts.filter((p) => p.data.tags.includes(tag));
+const all = allTags(posts);
+---
+
+<BaseLayout lang={lang} path={path} title={`#${tag}`}>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <section class="pt-16 pb-8">
+      <p class="mb-2 font-mono text-[11px] tracking-widest text-[var(--fg-subtle)] uppercase">
+        {lang === 'zh' ? '标签' : 'Tag'}
+      </p>
+      <h1 class="text-3xl font-semibold tracking-tight">#{tag}</h1>
+      <p class="mt-3 text-sm text-[var(--fg-muted)]">
+        {lang === 'zh' ? `${matched.length} 篇相关文章` : `${matched.length} related posts`}
+      </p>
+    </section>
+
+    <div class="pb-16">
+      {
+        matched.map((p) => (
+          <a href={postHref(p.id, lang)} class="group block border-b border-[var(--border)] py-5">
+            <h2 class="text-[17px] font-medium transition-colors group-hover:text-[var(--accent)]">
+              {lang === 'zh' ? p.data.title : p.data.titleEn}
+            </h2>
+            <p class="mt-1.5 text-sm text-[var(--fg-muted)]">
+              {lang === 'zh' ? p.data.summary : p.data.summaryEn}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+
+    <section class="border-t border-[var(--border)] pb-24 pt-8">
+      <p class="mb-3 font-mono text-[11px] tracking-widest text-[var(--fg-subtle)] uppercase">
+        {lang === 'zh' ? '全部标签' : 'All tags'}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        {
+          [...all.entries()].map(([name, count]) => (
+            <a
+              href={lang === 'en' ? `/en/tags/${name}` : `/tags/${name}`}
+              class:list={[
+                'rounded-md px-2.5 py-1 font-mono text-xs transition-colors',
+                name === tag
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'bg-[var(--code-bg)] text-[var(--fg-muted)] hover:text-[var(--accent)]',
+              ]}
+            >
+              {name} <span class="opacity-60">{count}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</BaseLayout>

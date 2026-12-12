@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
+import type { Lang } from '../config/site';
+import { postHref, postMinutes, getPosts } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const posts = await getPosts();
+const title = lang === 'zh' ? '文章' : 'Blog';
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))];
+---
+
+<BaseLayout
+  lang={lang}
+  path={path}
+  title={title}
+  description={lang === 'zh' ? '长期写作，关于工程与产品。' : 'Long-form writing on engineering and product.'}
+>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <section class="pt-16 pb-8">
+      <h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
+      <p class="mt-3 text-sm text-[var(--fg-muted)]">
+        {
+          lang === 'zh'
+            ? `${posts.length} 篇，跨 ${years.length} 年。`
+            : `${posts.length} posts across ${years.length} years.`
+        }
+      </p>
+    </section>
+
+    <div class="pb-24">
+      {
+        posts.map((p) => (
+          <PostCard
+            lang={lang}
+            href={postHref(p.id, lang)}
+            title={lang === 'zh' ? p.data.title : p.data.titleEn}
+            summary={lang === 'zh' ? p.data.summary : p.data.summaryEn}
+            date={p.data.date}
+            tags={p.data.tags}
+            minutes={postMinutes(p.body)}
+          />
+        ))
+      }
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,144 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import type { Lang } from '../config/site';
+import { altPath, formatDate, tr, typeLabel } from '../i18n';
+import { getProjects } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>;
+}
+const { lang, project } = Astro.props;
+const { Content } = await render(project);
+
+const title = lang === 'zh' ? project.data.title : project.data.titleEn;
+const summary = lang === 'zh' ? project.data.summary : project.data.summaryEn;
+const meta = project.data;
+const path = lang === 'en' ? `/en/projects/${project.id}` : `/projects/${project.id}`;
+
+const others = (await getProjects()).filter((p) => p.id !== project.id).slice(0, 2);
+const projects = await getProjects();
+const idx = projects.findIndex((p) => p.id === project.id);
+const prev = idx > 0 ? projects[idx - 1] : null;
+const next = idx < projects.length - 1 ? projects[idx + 1] : null;
+const projectTitle = (p: CollectionEntry<'projects'>) =>
+  lang === 'zh' ? p.data.title : p.data.titleEn;
+const href = (slug: string) => (lang === 'en' ? `/en/projects/${slug}` : `/projects/${slug}`);
+---
+
+<BaseLayout lang={lang} path={path} title={title} description={summary}>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <article class="pt-12 pb-16">
+      <nav class="mb-8 font-mono text-[11px] tracking-wide uppercase">
+        <a
+          href={lang === 'en' ? '/en/projects' : '/projects'}
+          class="text-[var(--fg-subtle)] transition-colors hover:text-[var(--accent)]"
+        >
+          ← {tr('ui.backToProjects', lang)}
+        </a>
+      </nav>
+
+      <div class="mb-6 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--fg-subtle)] uppercase">
+        <span class="text-[var(--accent)]">{typeLabel(meta.type, lang)}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={meta.date.toISOString()}>{formatDate(meta.date, lang)}</time>
+      </div>
+
+      <h1 class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{title}</h1>
+      <p class="mt-4 text-lg leading-relaxed text-[var(--fg-muted)]">{summary}</p>
+
+      {
+        (meta.links.repo || meta.links.demo) && (
+          <div class="mt-6 flex flex-wrap gap-3 text-sm">
+            {meta.links.demo && (
+              <a
+                href={meta.links.demo}
+                class="inline-flex items-center gap-1.5 rounded-md bg-[var(--fg)] px-3.5 py-1.5 font-medium text-[var(--bg)] transition-opacity hover:opacity-85"
+              >
+                {tr('ui.liveDemo', lang)} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {meta.links.repo && (
+              <a
+                href={meta.links.repo}
+                class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3.5 py-1.5 text-[var(--fg-muted)] transition-colors hover:border-[var(--fg-subtle)] hover:text-[var(--fg)]"
+              >
+                {tr('ui.sourceCode', lang)} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+
+      <img
+        src={meta.cover}
+        alt=""
+        width="1200"
+        height="630"
+        class="mt-10 aspect-[16/9] w-full rounded-xl border border-[var(--border)] object-cover"
+      />
+
+      {
+        meta.tech.length > 0 && (
+          <div class="mt-6 flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-8">
+            <span class="font-mono text-[11px] tracking-wide text-[var(--fg-subtle)] uppercase">
+              {tr('ui.tech', lang)}
+            </span>
+            {meta.tech.map((t) => (
+              <span class="rounded bg-[var(--code-bg)] px-2 py-0.5 font-mono text-xs text-[var(--fg-muted)]">
+                {t}
+              </span>
+            ))}
+          </div>
+        )
+      }
+
+      {lang === 'en' && (
+        <p class="mt-6 rounded-md bg-[var(--code-bg)] px-4 py-3 text-xs leading-relaxed text-[var(--fg-muted)]">
+          {tr('ui.langNote', 'en')}
+        </p>
+      )}
+
+      <div class="prose mt-10">
+        <Content />
+      </div>
+
+      <nav class="mt-16 grid gap-3 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+        {
+          prev && (
+            <a
+              href={href(prev.id)}
+              class="group rounded-lg border border-[var(--border)] p-4 transition-colors hover:border-[var(--fg-subtle)]"
+            >
+              <span class="font-mono text-[10px] tracking-wide text-[var(--fg-subtle)] uppercase">
+                {lang === 'zh' ? '上一个' : 'Previous'}
+              </span>
+              <p class="mt-1 text-sm font-medium transition-colors group-hover:text-[var(--accent)]">
+                {projectTitle(prev)}
+              </p>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a
+              href={href(next.id)}
+              class="group rounded-lg border border-[var(--border)] p-4 text-right transition-colors hover:border-[var(--fg-subtle)] sm:col-start-2"
+            >
+              <span class="font-mono text-[10px] tracking-wide text-[var(--fg-subtle)] uppercase">
+                {lang === 'zh' ? '下一个' : 'Next'}
+              </span>
+              <p class="mt-1 text-sm font-medium transition-colors group-hover:text-[var(--accent)]">
+                {projectTitle(next)}
+              </p>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

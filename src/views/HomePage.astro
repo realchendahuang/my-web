@@ -1,0 +1,51 @@
+---
+import HomeLayout from '../layouts/HomeLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import type { Lang } from '../config/site';
+import { getFeaturedProjects, getPosts, postHref, postMinutes, projectHref } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+
+const featured = await getFeaturedProjects(3);
+const posts = (await getPosts()).slice(0, 5);
+---
+
+<HomeLayout lang={lang} path={path}>
+  <Fragment slot="projects">
+    {
+      featured.map((p) => (
+        <ProjectCard
+          lang={lang}
+          href={projectHref(p.id, lang)}
+          title={lang === 'zh' ? p.data.title : p.data.titleEn}
+          summary={lang === 'zh' ? p.data.summary : p.data.summaryEn}
+          type={p.data.type}
+          tech={p.data.tech}
+          cover={p.data.cover}
+          date={p.data.date}
+        />
+      ))
+    }
+  </Fragment>
+
+  <Fragment slot="posts">
+    {
+      posts.map((p) => (
+        <PostCard
+          lang={lang}
+          href={postHref(p.id, lang)}
+          title={lang === 'zh' ? p.data.title : p.data.titleEn}
+          summary={lang === 'zh' ? p.data.summary : p.data.summaryEn}
+          date={p.data.date}
+          tags={p.data.tags}
+          minutes={postMinutes(p.body)}
+        />
+      ))
+    }
+  </Fragment>
+</HomeLayout>

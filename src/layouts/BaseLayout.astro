@@ -1,0 +1,74 @@
+---
+import globalCss from '../styles/global.css?url';
+import { site, type Lang } from '../config/site';
+import { altPath, tr } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang: Lang;
+  path: string;
+  noindex?: boolean;
+}
+
+const { title, description, lang, path, noindex = false } = Astro.props;
+
+const pageTitle = title
+  ? `${title} · ${lang === 'zh' ? site.name : site.nameEn}`
+  : lang === 'zh'
+    ? site.title
+    : site.titleEn;
+const pageDesc = description ?? (lang === 'zh' ? site.description : site.descriptionEn);
+const canonicalHref = new URL(Astro.url.pathname, site.url).href;
+const zhHref = new URL(altPath(path, 'zh'), site.url).href;
+const enHref = new URL(altPath(path, 'en'), site.url).href;
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'} class="scroll-pt-24">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonicalHref} />
+    <link rel="alternate" hreflang="zh-CN" href={zhHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={zhHref} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={tr('nav.blog', lang)} href="/rss.xml" />
+    <link rel="stylesheet" href={globalCss} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- 首屏防闪白：在渲染前决定主题 -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--bg-elevated)] focus:px-4 focus:py-2 focus:text-sm focus:shadow-lg"
+    >
+      {lang === 'zh' ? '跳到主要内容' : 'Skip to content'}
+    </a>
+    <slot />
+  </body>
+</html>

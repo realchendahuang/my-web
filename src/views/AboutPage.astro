@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { site, type Lang } from '../config/site';
+import { tr } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+
+const intro = {
+  zh: [
+    '我写代码，也写关于写代码的东西。',
+    '这个站放两样东西：做过的东西，和想清楚的事情。前者是作品，后者是文章。两者都不是为了展示，而是为了留下记录 —— 三年后回头看，还能知道自己当时在想什么。',
+  ],
+  en: [
+    'I write code, and I write about writing code.',
+    'This site holds two things: things I have built, and things I have figured out. The former are projects, the latter are posts. Neither exists for display — they exist as records, so that three years from now I can still tell what I was thinking.',
+  ],
+};
+
+const skills = {
+  zh: [
+    { group: '语言', items: ['TypeScript', 'Python', 'Rust', 'Go'] },
+    { group: '前端', items: ['Astro', 'React', 'Tailwind', 'Vite'] },
+    { group: '后端与数据', items: ['Node.js', 'Workers', 'SQLite', 'D1'] },
+    { group: '工程', items: ['Git', 'CI/CD', '可观测性'] },
+  ],
+  en: [
+    { group: 'Languages', items: ['TypeScript', 'Python', 'Rust', 'Go'] },
+    { group: 'Frontend', items: ['Astro', 'React', 'Tailwind', 'Vite'] },
+    { group: 'Backend & Data', items: ['Node.js', 'Workers', 'SQLite', 'D1'] },
+    { group: 'Engineering', items: ['Git', 'CI/CD', 'Observability'] },
+  ],
+};
+
+const timeline = {
+  zh: [
+    { year: '2024 — 现在', title: '独立开发与写作', desc: '做小工具，写长文，把过程公开。' },
+    { year: '2021 — 2024', title: '前端工程', desc: '负责设计系统与构建链路，处理过从零到百万级日活的迁移。' },
+    { year: '2018 — 2021', title: '全栈开发', desc: '在小团队里什么都做，也因此知道了哪些事不该做。' },
+  ],
+  en: [
+    { year: '2024 — now', title: 'Independent work', desc: 'Building small tools, writing long posts, publishing the process.' },
+    { year: '2021 — 2024', title: 'Frontend engineering', desc: 'Owned design systems and build pipelines, migrated a product from zero to seven-figure DAU.' },
+    { year: '2018 — 2021', title: 'Full-stack development', desc: 'Did everything in a small team — and learned what not to do.' },
+  ],
+};
+
+const title = lang === 'zh' ? '关于' : 'About';
+const links = [
+  { label: 'GitHub', href: site.socials.github },
+  { label: 'Email', href: `mailto:${site.email}` },
+  { label: 'X', href: site.socials.x },
+];
+---
+
+<BaseLayout lang={lang} path={path} title={title}>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <section class="pt-16 pb-12">
+      <h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
+      <div class="mt-6 space-y-4">
+        {
+          intro[lang].map((para, i) => (
+            <p
+              class:list={[
+                'leading-relaxed',
+                i === 0 ? 'text-lg text-[var(--fg)]' : 'text-[15px] text-[var(--fg-muted)]',
+              ]}
+            >
+              {para}
+            </p>
+          ))
+        }
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-2">
+        {
+          links.map((l) => (
+            <a
+              href={l.href}
+              class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:border-[var(--fg-subtle)] hover:text-[var(--fg)]"
+              {...(l.href.startsWith('http') ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+            >
+              {l.label}
+              {
+                l.href.startsWith('http') && (
+                  <span class="text-[var(--fg-subtle)]" aria-hidden="true">
+                    ↗
+                  </span>
+                )
+              }
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="border-t border-[var(--border)] pt-10 pb-12">
+      <h2 class="mb-6 font-mono text-xs tracking-widest text-[var(--fg-subtle)] uppercase">
+        {lang === 'zh' ? '技能' : 'Skills'}
+      </h2>
+      <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {
+          skills[lang].map((s) => (
+            <div>
+              <p class="mb-2 text-[13px] font-medium text-[var(--fg)]">{s.group}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {s.items.map((item) => (
+                  <span class="rounded bg-[var(--code-bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--fg-muted)]">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="border-t border-[var(--border)] pt-10 pb-24">
+      <h2 class="mb-6 font-mono text-xs tracking-widest text-[var(--fg-subtle)] uppercase">
+        {tr('ui.timeline', lang)}
+      </h2>
+      <div class="relative space-y-8 border-l border-[var(--border)] pl-5">
+        {
+          timeline[lang].map((t) => (
+            <div class="relative">
+              <div class="absolute top-1.5 -left-[1.4rem] h-2 w-2 rounded-full bg-[var(--accent)]" />
+              <p class="font-mono text-[11px] tracking-wide text-[var(--fg-subtle)]">{t.year}</p>
+              <p class="mt-1 text-[15px] font-medium">{t.title}</p>
+              <p class="mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">{t.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</BaseLayout>

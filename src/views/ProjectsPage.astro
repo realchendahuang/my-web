@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import type { Lang } from '../config/site';
+import { tr, typeLabel } from '../i18n';
+import { getProjects, projectHref, projectTypes } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+
+const projects = await getProjects();
+const present = projectTypes.filter((t) => projects.some((p) => p.data.type === t));
+const title = lang === 'zh' ? '作品' : 'Projects';
+---
+
+<BaseLayout
+  lang={lang}
+  path={path}
+  title={title}
+  description={
+    lang === 'zh'
+      ? '做过的项目，按类型归类。'
+      : 'Things I have built, grouped by type.'
+  }
+>
+  <Header lang={lang} path={path} />
+
+  <main id="main" class="mx-auto max-w-3xl px-5">
+    <section class="pt-16 pb-10">
+      <h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
+      <p class="mt-3 text-sm text-[var(--fg-muted)]">
+        {
+          lang === 'zh'
+            ? `${projects.length} 个项目。每个都有独立的详情页。`
+            : `${projects.length} projects, each with its own page.`
+        }
+      </p>
+    </section>
+
+    <div class="mb-8 flex flex-wrap gap-2" id="filter-bar" role="group" aria-label={tr('ui.filteredBy', lang)}>
+      <button
+        type="button"
+        data-filter="all"
+        class="filter-chip rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium transition-colors"
+        aria-pressed="true"
+      >
+        {tr('ui.all', lang)}
+        <span class="ml-1 font-mono text-[var(--fg-subtle)]">{projects.length}</span>
+      </button>
+      {
+        present.map((t) => {
+          const count = projects.filter((p) => p.data.type === t).length;
+          return (
+            <button
+              type="button"
+              data-filter={t}
+              class="filter-chip rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium transition-colors"
+              aria-pressed="false"
+            >
+              {typeLabel(t, lang)}
+              <span class="ml-1 font-mono text-[var(--fg-subtle)]">{count}</span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <div class="grid gap-2 pb-24" id="project-list">
+      {
+        projects.map((p) => (
+          <div data-type={p.data.type}>
+            <ProjectCard
+              lang={lang}
+              href={projectHref(p.id, lang)}
+              title={lang === 'zh' ? p.data.title : p.data.titleEn}
+              summary={lang === 'zh' ? p.data.summary : p.data.summaryEn}
+              type={p.data.type}
+              tech={p.data.tech}
+              cover={p.data.cover}
+              date={p.data.date}
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <p id="empty-state" class="hidden pb-24 text-sm text-[var(--fg-muted)]" hidden>
+      {tr('ui.noContent', lang)}
+    </p>
+  </main>
+
+  <script>
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-chip'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('#project-list > div'));
+    const empty = document.getElementById('empty-state');
+
+    function apply(type: string) {
+      let visible = 0;
+      for (const item of items) {
+        const show = type === 'all' || item.dataset.type === type;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+      }
+      for (const chip of chips) {
+        const on = chip.dataset.filter === type;
+        chip.setAttribute('aria-pressed', String(on));
+        chip.style.borderColor = on ? 'var(--accent)' : 'var(--border)';
+        chip.style.color = on ? 'var(--accent)' : 'var(--fg-muted)';
+        chip.style.backgroundColor = on ? 'var(--bg-elevated)' : 'transparent';
+      }
+      if (empty) {
+        empty.hidden = visible > 0;
+        empty.classList.toggle('hidden', visible > 0);
+      }
+      const url = new URL(location.href);
+      if (type === 'all') url.searchParams.delete('type');
+      else url.searchParams.set('type', type);
+      history.replaceState(null, '', url);
+    }
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => apply(chip.dataset.filter ?? 'all'));
+    }
+
+    const initial = new URLSearchParams(location.search).get('type');
+    if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial);
+  </script>
+</BaseLayout>
