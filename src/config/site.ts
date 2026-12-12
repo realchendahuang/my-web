@@ -14,9 +14,9 @@ export const site = {
   },
   giscus: {
     repo: 'realchendahuang/my-web',
-    repoId: '',
+    repoId: 'R_kgDOWQWExA',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWQWExM4DNRon',
   },
   /**
    * Cloudflare Web Analytics。在 Cloudflare Dashboard → Web Analytics 添加站点后
